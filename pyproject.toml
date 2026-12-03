@@ -56,6 +56,8 @@ include = [
   "/src",
   "/tests",
   "/benchmarks",
+  "/examples",
+
   "/README.md",
   "/LICENSE",
   "/MIGRATION.md",

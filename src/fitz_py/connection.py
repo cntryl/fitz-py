@@ -371,6 +371,13 @@ class Connection:
             self._set_state(ConnectionState.AUTHENTICATED, "authenticated")
             await self._start_heartbeat()
         except BaseException as exc:
+            auth_error = self._auth_error
+            self._auth_error = None
+            if auth_error is not None:
+                if auth_error.done() and not auth_error.cancelled():
+                    auth_error.exception()
+                else:
+                    auth_error.cancel()
             self._multiplexer.set_disconnected()
             if self._transport is transport:
                 self._transport = None
