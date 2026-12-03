@@ -172,3 +172,5 @@ A timeout, disconnect, cancellation after sending, or error `4007` can leave the
 outcome unknown. Do not blindly replay enqueue, reserve, or completion in those
 cases. Reconnection invalidates old reservation handles. A retryable error is a
 classification, not a guarantee of automatic retries or exactly-once processing.
+
+See the [workload identity example](examples/workload_identity/README.md) for AWS, Entra, Google Cloud, and Kubernetes.
