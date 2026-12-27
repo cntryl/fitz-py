@@ -1175,8 +1175,8 @@ async def test_cs017_global_filtered_multi_page_replay() -> None:
             clauses=[StreamFilterClause(kind="Equals", value=discriminator)]
         )
         initial = await client.stream.read_page("stream://**", 0, limit=1)
-        assert initial.cursor.captured_watermark is not None
-        next_offset = initial.cursor.captured_watermark
+        last = initial.cursor.last_global_offset
+        next_offset = 0 if last is None else last + 1
 
         for route in (first_route, second_route):
             session = await client.stream.begin(route)

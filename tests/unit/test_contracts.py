@@ -588,6 +588,7 @@ def test_stream_selectors_match_canonical_conformance_fixture() -> None:
     fixture_path = Path(__file__).parents[2] / "docs/clients/spec/stream-read-conformance.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
 
+    assert fixture["version"] == 2
     for entry in fixture["selectors"]:
         _assert_stream_pattern(entry["selector"])
     for selector in fixture["invalidSelectors"]:

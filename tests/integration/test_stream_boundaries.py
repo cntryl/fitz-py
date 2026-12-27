@@ -1,9 +1,40 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from fitz_py import StreamError, StreamReadItemKind
 from tests.integration.fixture.fixture import IntegrationFixture, unique_route
+
+
+@pytest.mark.parametrize("transport", ["tcp", "ws"])
+@pytest.mark.parametrize("auth_mode", ["anonymous", "valid_jwt"])
+@pytest.mark.asyncio
+async def test_empty_stream_cursors_match_fixture(transport: str, auth_mode: str) -> None:
+    path = Path(__file__).parents[2] / "docs/clients/spec/stream-read-conformance.json"
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    fixture = await IntegrationFixture.connect_or_fail(transport, auth_mode)  # type: ignore[arg-type]
+    try:
+        for selector in spec["selectors"]:
+            for case in spec["emptyPages"]["cases"]:
+                if case["axis"] != selector["axis"]:
+                    continue
+                page = await fixture.client.stream.read_page(
+                    selector["selector"], case["fromOffset"], limit=0
+                )
+                assert not page.items
+                cursor = page.cursor
+                assert cursor.last_resource_offset == case.get("lastResourceOffset", 0)
+                assert cursor.last_area_offset == case.get("lastAreaOffset")
+                assert cursor.last_realm_offset == case.get("lastRealmOffset")
+                assert cursor.last_global_offset == case.get("lastGlobalOffset")
+                continuation = case["axis"] == "global" and cursor.has_more
+                assert (cursor.cursor_fingerprint is not None) == continuation
+                assert (cursor.captured_watermark is not None) == continuation
+    finally:
+        await fixture.aclose()
 
 
 @pytest.mark.parametrize("transport", ["tcp", "ws"])
